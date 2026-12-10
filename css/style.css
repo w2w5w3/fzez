@@ -26,15 +26,23 @@
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
+html,body{
+  width:100%;height:100%;overflow:hidden;background:#000;
+  overscroll-behavior:none;              /* 禁止下拉刷新 / 回弹 */
+  touch-action:manipulation;             /* 去掉双击缩放 */
+  -webkit-text-size-adjust:100%;
+}
+#stage{touch-action:none}                /* 舞台内交给 PointerEvents 处理 */
+img,svg{ -webkit-user-drag:none; user-select:none }
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--text);font-family:var(--sans)}
 body{user-select:none}
 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
 ul{list-style:none}
 
-#app{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+#app{position:fixed;inset:0;overflow:hidden;background:#000}
 #stage{
-  position:relative;width:1920px;height:1080px;flex:none;
-  transform-origin:center center;
+  position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+  transform-origin:center center;transform:translate(-50%,-50%) scale(1);
   background:radial-gradient(120% 90% at 50% 40%,#0b1020 0%,#04050a 70%,#000 100%);
   box-shadow:0 0 120px rgba(0,0,0,.9);
   overflow:hidden;
@@ -780,9 +788,9 @@ ul{list-style:none}
 #stage.shake-sm{animation:shakeSm .22s ease}
 #stage.shake-md{animation:shakeMd .3s ease}
 #stage.shake-lg{animation:shakeLg .42s ease}
-@keyframes shakeSm{0%,100%{transform:translate(0,0) scale(var(--sc,1))}50%{transform:translate(3px,-3px) scale(var(--sc,1))}}
-@keyframes shakeMd{0%,100%{transform:translate(0,0) scale(var(--sc,1))}20%{transform:translate(-6px,4px) scale(var(--sc,1))}45%{transform:translate(5px,-5px) scale(var(--sc,1))}70%{transform:translate(-4px,2px) scale(var(--sc,1))}}
-@keyframes shakeLg{0%,100%{transform:translate(0,0) scale(var(--sc,1))}15%{transform:translate(-11px,7px) scale(var(--sc,1))}35%{transform:translate(10px,-9px) scale(var(--sc,1))}55%{transform:translate(-8px,5px) scale(var(--sc,1))}78%{transform:translate(6px,-4px) scale(var(--sc,1))}}
+@keyframes shakeSm{0%,100%{transform:translate(-50%,-50%) translate(0,0) scale(var(--sc,1))}50%{transform:translate(-50%,-50%) translate(3px,-3px) scale(var(--sc,1))}}
+@keyframes shakeMd{0%,100%{transform:translate(-50%,-50%) translate(0,0) scale(var(--sc,1))}20%{transform:translate(-50%,-50%) translate(-6px,4px) scale(var(--sc,1))}45%{transform:translate(-50%,-50%) translate(5px,-5px) scale(var(--sc,1))}70%{transform:translate(-50%,-50%) translate(-4px,2px) scale(var(--sc,1))}}
+@keyframes shakeLg{0%,100%{transform:translate(-50%,-50%) translate(0,0) scale(var(--sc,1))}15%{transform:translate(-50%,-50%) translate(-11px,7px) scale(var(--sc,1))}35%{transform:translate(-50%,-50%) translate(10px,-9px) scale(var(--sc,1))}55%{transform:translate(-50%,-50%) translate(-8px,5px) scale(var(--sc,1))}78%{transform:translate(-50%,-50%) translate(6px,-4px) scale(var(--sc,1))}}
 
 /* 角色卡出手 / 受击位移由 JS 直接设置 transform，这里给回弹过渡 */
 .bcard{transition:transform .28s cubic-bezier(.2,.8,.25,1),box-shadow .3s,filter .3s}
@@ -918,6 +926,47 @@ ul{list-style:none}
 .bond-empty{font-size:13px;color:rgba(233,230,223,.4);text-align:center;padding:14px 0}
 @keyframes bondIn{from{opacity:0;transform:translateX(-24px) scale(.96)}to{opacity:1;transform:none}}
 .bond-hint{margin-top:8px;font-size:12px;letter-spacing:.2em;color:rgba(233,230,223,.35)}
+
+/* 手机竖屏提示 */
+.rotate-hint{
+  position:fixed;inset:0;z-index:900;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(circle at 50% 45%,#0b1020,#03040a 75%);
+  text-align:center;padding:24px;
+}
+.rh-phone{
+  width:56px;height:96px;border-radius:10px;border:2px solid rgba(239,208,138,.85);
+  position:relative;box-shadow:0 0 30px rgba(239,208,138,.35);
+  animation:rotatePhone 2.4s ease-in-out infinite;
+}
+.rh-phone span{
+  position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+  width:16px;height:2px;border-radius:2px;background:rgba(239,208,138,.85);
+}
+@keyframes rotatePhone{
+  0%,25%{transform:rotate(0)}
+  55%,75%{transform:rotate(90deg)}
+  100%{transform:rotate(0)}
+}
+.rh-title{font-family:var(--serif);font-size:22px;letter-spacing:.28em;color:#fff8e2}
+.rh-sub{font-size:12px;line-height:1.7;letter-spacing:.06em;color:rgba(233,230,223,.55);max-width:280px}
+
+/* 触屏设备 + 竖屏时才挡人 */
+@media (orientation: portrait) and (pointer: coarse){
+  .rotate-hint{display:flex}
+}
+@media (orientation: portrait) and (max-width: 640px){
+  .rotate-hint{display:flex}
+}
+
+/* 小屏（手机横屏）微调：给 HUD 和按钮留出安全区，并把次要装饰收掉 */
+@media (max-width: 980px){
+  .menu-emblem{display:none}
+  .bt-log{display:none}
+  .side-tag{font-size:12px}
+  .btn-primary{padding:14px 40px;font-size:20px}
+  .prep-tip{display:none}
+}
 
 /* 滚动条 */
 ::-webkit-scrollbar{width:6px;height:6px}

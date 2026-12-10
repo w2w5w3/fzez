@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>大二中 · 本体技对决</title>
 <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -190,6 +190,15 @@
     <!-- 过渡层 -->
     <div class="transition-layer" id="transition"></div>
     <div class="toast" id="toast"></div>
+
+
+  </div>
+
+  <!-- 手机竖屏提示（放在舞台外面，不受 1920 缩放影响） -->
+  <div class="rotate-hint" id="rotate-hint">
+    <div class="rh-phone"><span></span></div>
+    <div class="rh-title">请把手机横过来</div>
+    <div class="rh-sub">本作按 16:9 横屏设计，横屏后画面会自动铺满</div>
   </div>
 </div>
 

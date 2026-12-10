@@ -11,13 +11,49 @@ const Stage = {
   init() {
     this.el = document.getElementById('stage');
     this.fit();
+    // 首屏视口可能在脚本执行后才定型（移动端地址栏 / 无头浏览器窗口），补几次重排
+    requestAnimationFrame(() => this.fit());
+    addEventListener('load', () => this.fit());
+    [60, 200, 600, 1500].forEach((t) => setTimeout(() => this.fit(), t));
     addEventListener('resize', () => this.fit());
+    // 手机旋转 / 地址栏收缩都会改变可视区，补两次延迟重排
+    addEventListener('orientationchange', () => {
+      this.fit();
+      setTimeout(() => this.fit(), 260);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => this.fit());
+    }
+    this.mobilePolish();
   },
   fit() {
-    const s = Math.min(innerWidth / W, innerHeight / H);
+    const vw = innerWidth;
+    const vh = innerHeight;
+    const s = Math.min(vw / W, vh / H);
     this.scale = s;
-    this.el.style.transform = `scale(${s})`;
+    this.el.style.transform = `translate(-50%,-50%) scale(${s})`;
     document.documentElement.style.setProperty('--sc', String(s));
+    // 竖屏（手机）时显示「请横屏」提示
+    const hint = document.getElementById('rotate-hint');
+    if (hint) {
+      const portrait = vh > vw * 1.05;
+      const coarse = matchMedia('(pointer: coarse)').matches;
+      hint.style.display = (portrait && (coarse || vw < 640)) ? 'flex' : 'none';
+    }
+  },
+  /** 触屏上的杂项：禁双击缩放、禁双指缩放、禁长按菜单 */
+  mobilePolish() {
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    let lastTap = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTap <= 320) e.preventDefault();
+      lastTap = now;
+    }, { passive: false });
   },
   /** 屏幕坐标 -> 舞台坐标 */
   toStage(clientX, clientY) {

@@ -727,6 +727,11 @@ ul{list-style:none}
   position:absolute;inset:0;z-index:150;display:grid;place-items:center;background:rgba(2,3,7,.86);
   animation:fadeIn .3s ease both;backdrop-filter:blur(3px);
 }
+/* 暂停时可以透过遮罩点卡牌看详情：遮罩不吃点击，按钮照常可点 */
+.pause-layer{pointer-events:none}
+.pause-layer .pause-panel{pointer-events:auto}
+/* 详情卡要压在暂停遮罩之上 */
+.detail-card{z-index:210!important}
 .pause-panel,.result-panel{display:flex;flex-direction:column;align-items:center;gap:20px}
 .pause-panel h3{font-family:var(--serif);font-size:52px;letter-spacing:.4em;text-indent:.4em;color:#fff8e2;text-shadow:0 0 40px rgba(239,208,138,.5)}
 .result-title{
@@ -986,6 +991,50 @@ ul{list-style:none}
 }
 @keyframes bondPulse{0%,100%{opacity:.55}50%{opacity:1}}
 .pcard.bond-hit .pc-art{animation:bondPulse 2.2s ease-in-out infinite}
+
+/* 选目标 / 手牌详情弹窗 */
+.pick-layer{
+  position:absolute;inset:0;z-index:220;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:26px;
+  background:radial-gradient(ellipse at 50% 45%,rgba(8,10,18,.9),rgba(3,4,8,.96));
+  animation:fadeIn .22s ease both;
+}
+.pick-layer h3{
+  font-family:var(--serif);font-size:30px;letter-spacing:.2em;color:#fff8e2;
+  text-shadow:0 0 30px rgba(239,208,138,.55);
+}
+.pick-layer .pick-tip{font-size:13px;letter-spacing:.12em;color:rgba(233,230,223,.5);margin-top:-14px}
+.pick-row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;max-width:1560px}
+.pick-unit{
+  width:168px;border-radius:10px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(180deg,#141b2c,#0a0e18);
+  border:1px solid rgba(140,170,220,.28);
+  box-shadow:0 16px 40px rgba(0,0,0,.7);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+  animation:cardDeal .38s cubic-bezier(.2,.8,.25,1) both;
+}
+.pick-unit:hover{transform:translateY(-6px);border-color:rgba(239,208,138,.8);
+  box-shadow:0 20px 50px rgba(0,0,0,.8),0 0 30px rgba(239,208,138,.35)}
+.pick-unit .pu-art{height:172px;background-size:cover;background-position:50% 20%;position:relative}
+.pick-unit .pu-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(6,8,14,.95))}
+.pick-unit .pu-name{position:relative;margin-top:-30px;padding:0 10px 6px;font-size:13px;color:#fff;text-align:center;line-height:1.35}
+.pick-unit .pu-stat{font-size:11px;color:#ffd77a;text-align:center;padding-bottom:10px}
+.pick-unit.enemy-side{border-color:rgba(255,120,140,.35)}
+.pick-unit.enemy-side:hover{border-color:rgba(255,140,160,.9);box-shadow:0 20px 50px rgba(0,0,0,.8),0 0 30px rgba(255,90,120,.35)}
+
+.hd-card{
+  display:flex;gap:22px;width:900px;max-width:92vw;padding:22px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(16,19,30,.98),rgba(8,10,17,.99));
+  border:1px solid rgba(239,208,138,.25);box-shadow:0 30px 70px rgba(0,0,0,.85);
+}
+.hd-card .hd-art{
+  width:230px;height:320px;flex:none;border-radius:8px;background-size:cover;background-position:50% 22%;
+  border:1px solid rgba(140,170,220,.25);
+}
+.hd-card .hd-body{flex:1;display:flex;flex-direction:column;gap:12px}
+.hd-card h3{font-family:var(--serif);font-size:26px;letter-spacing:.06em;color:#fff3d2}
+.hd-row{font-size:13px;line-height:1.75;color:rgba(233,230,223,.82)}
+.hd-row b{display:inline-block;min-width:52px;color:#ffd77a;font-weight:400;letter-spacing:.2em}
 
 /* 滚动条 */
 ::-webkit-scrollbar{width:6px;height:6px}

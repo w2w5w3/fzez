@@ -811,12 +811,14 @@ const BattleView = {
   },
 
   selectUnit(uid) {
-    if (G.phase !== 'prep') return;
     const u = G.mine.roster.find((x) => x.uid === uid);
     if (!u) return;
+    // 暂停时允许看任意角色详情（包含战斗中）
+    if (!G.paused && G.phase !== 'prep') return;
     this.selectedUnit = u;
     SFX.click();
     this.showDetail(u);
+    if (G.paused) return;          // 暂停时只看，不改出战位
     this.updatePosButtons();
     $$('.bcard', $('#field-mine')).forEach((c) => {
       c.classList.toggle('selected-for-swap', c.dataset.uid === uid);
@@ -897,16 +899,86 @@ const BattleView = {
            <div class="hc-body"><div class="hc-name">${h.name}</div><div class="hc-text">${h.text}</div></div>`
         : `<div class="hc-art">${h.glyph || '牌'}</div>
            <div class="hc-body"><div class="hc-name">${h.name}</div><div class="hc-text">${h.text}</div></div>`;
-      c.onclick = () => this.playHand(h, c);
+      c.onclick = () => (G.paused ? this.showHandDetail(h) : this.playHand(h, c));
       box.appendChild(c);
     });
   },
 
+  /** 这张手牌是否需要玩家手选对象：'enemy' / 'mine' / null
+   *  只认两点：① 对象写「指定」；② 对象写「自己场上一名角色」 */
+  needTarget(h) {
+    const obj = h.obj || '';
+    if (!obj) return null;
+    if (/指定/.test(obj)) {
+      if (/我方|己方|队友/.test(obj)) return 'mine';
+      return 'enemy';
+    }
+    if (/自己场上(一个|1个|一名)角色/.test(obj)) return 'mine';
+    return null;
+  },
+
+  /** 弹出窗口让玩家选一个角色，返回 unit 或 null（取消） */
+  pickUnitModal(side, title) {
+    return new Promise((resolve) => {
+      const units = (side === 'mine' ? G.mine.roster : G.enemy.roster).filter((u) => u.alive);
+      const layer = el('div', 'pick-layer');
+      layer.innerHTML = `
+        <h3>${title}</h3>
+        <div class="pick-tip">${side === 'mine' ? '点击我方一名角色' : '点击敌方一名角色'} · 也可以点下方取消</div>
+        <div class="pick-row"></div>
+        <button class="btn-ghost" id="pick-cancel">取 消</button>`;
+      const row = $('.pick-row', layer);
+      if (!units.length) {
+        layer.querySelector('.pick-tip').textContent = '没有可选目标';
+      }
+      units.forEach((u, i) => {
+        const c = el('div', 'pick-unit' + (side === 'enemy' ? ' enemy-side' : ''));
+        c.style.animationDelay = i * 0.05 + 's';
+        c.innerHTML = `
+          <div class="pu-art" style="background-image:${artCss(u)}"></div>
+          <div class="pu-name">${u.name}</div>
+          <div class="pu-stat">生命 ${u.hp}/${u.maxHp} · 攻击 ${attackPower(u)}</div>`;
+        c.onclick = () => { layer.remove(); SFX.click(); resolve(u); };
+        row.appendChild(c);
+      });
+      $('#pick-cancel', layer).onclick = () => { layer.remove(); SFX.back(); resolve(null); };
+      $('#stage').appendChild(layer);
+      SFX.pickup();
+    });
+  },
+
+  /** 暂停时点手牌：看详情，不出牌 */
+  showHandDetail(h) {
+    const art = (window.HAND_ART || {})[h.id];
+    const layer = el('div', 'pick-layer');
+    layer.innerHTML = `
+      <div class="hd-card">
+        <div class="hd-art"${art ? ` style="background-image:url('${art}')"` : ''}></div>
+        <div class="hd-body">
+          <h3>${h.name}</h3>
+          <div class="hd-row"><b>对象</b>${h.obj || '—'}</div>
+          <div class="hd-row"><b>条件</b>${h.cond || '—'}</div>
+          <div class="hd-row"><b>效果</b>${h.text || '—'}</div>
+        </div>
+      </div>
+      <button class="btn-ghost" id="hd-close">关 闭</button>`;
+    layer.onclick = (e) => { if (e.target === layer) layer.remove(); };
+    $('#hd-close', layer).onclick = () => { layer.remove(); SFX.back(); };
+    $('#stage').appendChild(layer);
+    SFX.click();
+  },
+
   async playHand(h, node) {
+    if (G.paused) { this.showHandDetail(h); return; }
     if (G.phase !== 'prep') { toast('当前阶段无法出牌'); return; }
-    const op = h.ops[0];
     let target = null;
-    if (op.target === 'pick' || op.target === 'pickEnemy') {
+    const pickSide = this.needTarget(h);
+    if (pickSide) {
+      target = await this.pickUnitModal(pickSide, `【${h.name}】选择对象`);
+      if (!target) return;
+    }
+    const op = h.ops[0];
+    if (!target && (op.target === 'pick' || op.target === 'pickEnemy')) {
       target = await this.pickTarget(op.target === 'pick' ? 'mine' : 'enemy');
       if (!target) return;
     }
@@ -1029,6 +1101,13 @@ const BattleView = {
     this.renderBench();
     this.renderHands();
     if (this._pickRender) this._pickRender();   // 调试：填充后刷新正在展示的选牌
+    if (q.get('demo') === 'pick') this.pickUnitModal('enemy', '【演示】选择对象');
+    if (q.get('demo') === 'hand') {
+      const iv = setInterval(() => {
+        const h0 = (G.mine.hand || [])[0];
+        if (h0) { clearInterval(iv); this.showHandDetail(h0); }
+      }, 400);
+    }
     if (q.get('sim') === 'bench') {
       setTimeout(() => {
         const s = document.querySelector('.bench-slot');

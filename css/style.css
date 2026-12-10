@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    大二中 · 本体技对决  —— 样式表
    设计分辨率 1920 x 1080，由 js/util.js 的 Stage 等比缩放贴合窗口
    ========================================================================== */
@@ -967,6 +967,25 @@ ul{list-style:none}
   .btn-primary{padding:14px 40px;font-size:20px}
   .prep-tip{display:none}
 }
+
+.pcard .pc-own{
+  position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;
+  padding:3px 11px;border-radius:11px;font-size:11px;letter-spacing:.1em;white-space:nowrap;
+  background:rgba(8,10,16,.86);border:1px solid rgba(255,255,255,.22);color:rgba(233,230,223,.8);
+}
+.pcard .pc-own.own{color:#ffe6a3;border-color:rgba(239,208,138,.6);background:rgba(44,34,12,.9)}
+.pcard .pc-own.not{color:#b9c6d4;border-color:rgba(150,190,230,.35)}
+.pcard .pc-own.hit{
+  color:#1a1408;border-color:#ffe6a3;
+  background:linear-gradient(180deg,#f6e0a6,#d9b46f);
+  box-shadow:0 0 18px rgba(239,208,138,.75);
+}
+.pcard.bond-hit{
+  box-shadow:0 0 0 2px #ffd77a,0 0 50px rgba(239,208,138,.6),0 26px 60px rgba(0,0,0,.85);
+  border-color:rgba(239,208,138,.9);
+}
+@keyframes bondPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.pcard.bond-hit .pc-art{animation:bondPulse 2.2s ease-in-out infinite}
 
 /* 滚动条 */
 ::-webkit-scrollbar{width:6px;height:6px}

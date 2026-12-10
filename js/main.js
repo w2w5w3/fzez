@@ -127,14 +127,12 @@ async function loadGame() {
   App.characters = chars.map((c) => ({ ...c, id: String(c.id) }));
   setP(0.1, '正在装载角色卡面');
 
-  // 预载所有卡面（角色的 card / face）
+  // 预载卡面：卡图很重要，头像可以按需加载；最多等 10 秒，超时也放行
+  // （之前是「等全部 230 张」，手机弱网下会卡在 14% 出不来）
   const imgs = [];
-  for (const c of chars) {
-    if (c.img) imgs.push(c.img);
-    if (c.face) imgs.push(c.face);
-  }
+  for (const c of chars) if (c.img) imgs.push(c.img);
   let done = 0;
-  await Promise.all(imgs.map((src) => new Promise((res) => {
+  const loadAll = Promise.all(imgs.map((src) => new Promise((res) => {
     const im = new Image();
     im.onload = im.onerror = () => {
       done++;
@@ -143,6 +141,11 @@ async function loadGame() {
     };
     im.src = src;
   })));
+  await Promise.race([loadAll, wait(10000)]);
+  // 没加载完的继续在后台跑，进游戏后浏览器会从缓存里取
+  if (done < imgs.length) {
+    loadAll.then(() => setP(1, '准备完毕'));
+  }
 
   setP(1, '准备完毕');
   await wait(260);
@@ -182,13 +185,17 @@ async function boot() {
   Stage.init();
   spawnParticles();
 
-  // 看门狗：9 秒还没就绪就给出明确提示，避免「卡在加载界面」却没有任何反馈
+  // 看门狗：只有在「长时间完全没有动静」时才提示，弱网慢加载不算出错
+  let lastDone = -1;
+  let stalledSince = Date.now();
   setTimeout(() => {
     const press = $('#press-any');
     if (press && !press.classList.contains('show') && !document.getElementById('load-error')) {
-      showLoadError('脚本或图片长时间没有加载完成。');
+      showLoadError('网络较慢，图片还在加载中。可以先点一下屏幕进入游戏，剩下的会在后台补齐。');
+      // 允许用户直接跳过等待
+      press.classList.add('show');
     }
-  }, 9000);
+  }, 20000);
 
   // 入场动画兜底：某些环境（无头渲染、被节流的标签页）会把动画冻在第 1 帧，
   // 导致标题停在 opacity:0。这里检测到「还不可见」就直接落到最终状态。
@@ -289,7 +296,7 @@ async function devJump() {
     SelectScreen.renderSlots();
     SelectScreen.updateStart();
     await SelectScreen.startGame();
-    if (q.get('fill')) setTimeout(() => BattleView.debugFill(), 400);
+    if (q.get('fill')) setTimeout(() => BattleView.debugFill(), 1050);
     if (q.get('pause')) setTimeout(() => BattleView.togglePause(true), 3500);
     if (q.get('result')) setTimeout(() => BattleView.showResult(q.get('result') !== 'lose'), 3500);
     if (q.get('pose')) {

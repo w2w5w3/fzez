@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    battle.js —— 对局：选牌阶段 / 备战 / 自走棋战斗 / 暂停 / 结算
    ========================================================================== */
 const STACK_LABEL = { vuln: '易伤', atkUp: '增伤' };
@@ -540,6 +540,7 @@ const BattleView = {
     };
 
     render();
+    this._pickRender = render;
     if (note) $('#pick-title').dataset.note = note;
     if (window.__DEV_AUTO__) {
       setTimeout(() => {
@@ -578,10 +579,25 @@ const BattleView = {
     $('#pick-reroll').onclick = null;
   },
 
+  /** 我方当前人数最多的羁绊（至少 2 人才算） */
+  topBondName() {
+    if (!G.mine) return '';
+    const units = [...G.mine.roster, ...(G.mine.bench || [])];
+    const cnt = {};
+    units.forEach((u) => {
+      const k = bondKey(u);
+      if (k) cnt[k] = (cnt[k] || 0) + 1;
+    });
+    let best = '', n = 1;
+    Object.keys(cnt).forEach((k) => { if (cnt[k] > n) { n = cnt[k]; best = k; } });
+    return best;
+  },
+
   buildPickCard(o, i) {
     const n = el('div', 'pcard');
     n.style.animationDelay = i * 0.08 + 's';
     let kindCls = 'hand', kindTxt = '手牌', name = '', text = '', art = '', badge = '';
+    let ownTxt = '', ownCls = '', hit = false;
     if (o.type === 'hand') {
       kindCls = 'hand'; kindTxt = '可加入手牌'; name = o.def.name;
       text = o.def.text;
@@ -592,19 +608,28 @@ const BattleView = {
       kindCls = 'upchar'; kindTxt = '已有角色 · 强化'; name = o.unit.name;
       text = `生命 +2 · 攻击 +1。已选 ${o.unit.picks} 次，第 ${[1, 3, 5].find((k) => k > o.unit.picks)} 次选择时升格。`;
       art = artCss(o.unit); badge = `<div class="pc-badge">${o.unit.picks}/5</div>`;
+      ownTxt = '已拥有'; ownCls = 'own';
     } else if (o.type === 'newchar') {
       kindCls = 'newchar'; kindTxt = '未有角色'; name = o.def.name;
       text = o.def.text; art = artCss(o.def);
       badge = `<div class="pc-badge">${o.def.hp}</div>`;
+      const top = this.topBondName();
+      hit = !!(top && o.def.bond === top);
+      n.dataset.top = top;
+      n.dataset.bdef = o.def.bond || '';
+      ownTxt = hit ? `未拥有 · ${top}羁绊最高` : '未拥有';
+      ownCls = hit ? 'not hit' : 'not';
     } else if (o.type === 'field') {
       kindCls = 'field'; kindTxt = '场地增益'; name = o.def.name;
       text = o.def.text; art = `linear-gradient(160deg,#123a2b,#07160f)`;
       badge = '<div class="pc-glyph">' + (o.def.glyph || '场') + '</div>';
     }
+    if (hit) n.classList.add('bond-hit');
     n.innerHTML = `
       <div class="pc-art" style="background-image:${art}"></div>
       <div class="pc-shade"></div>
       <div class="pc-kind ${kindCls}">${kindTxt}</div>
+      ${ownTxt ? `<div class="pc-own ${ownCls}">${ownTxt}</div>` : ''}
       ${badge}
       <div class="pc-body">
         <div class="pc-name">${name}</div>
@@ -1005,6 +1030,12 @@ const BattleView = {
     this.renderSide('mine');
     this.renderBench();
     this.renderHands();
+    if (this._pickRender) this._pickRender();   // 调试：填充后刷新正在展示的选牌
+    document.documentElement.dataset.fill = JSON.stringify({
+      n: G.mine.roster.length,
+      bonds: G.mine.roster.map((u) => u.bond),
+      top: this.topBondName()
+    });
     if (q.get('sim') === 'bench') {
       setTimeout(() => {
         const s = document.querySelector('.bench-slot');

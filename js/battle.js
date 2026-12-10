@@ -1447,6 +1447,12 @@ const BattleView = {
     }
     this.renderSide('mine');
     this.renderSide('enemy');
+    // 调试：把己方做成 1 血纸人，用来复现「角色阵亡后卡死」
+    if (new URLSearchParams(location.search).get('die')) {
+      G.mine.roster.forEach((u) => { u.maxHp = 1; u.hp = 1; u.atk = 1; u.buffAtk = 0; });
+      document.documentElement.dataset.die = '1';
+      this.renderSide('mine');
+    }
     await wait(700 / G.speed);
 
     let roundNo = 1;
@@ -1520,6 +1526,8 @@ const BattleView = {
         }
         turn = otherSide(turn);
         await wait(140 / G.speed);
+        // 每次行动后立刻结算死亡，避免「血量归零但还在行动」的角色继续占回合
+        this.checkDeaths();
       }
 
       // ---- 回合结束结算 ----
@@ -1796,7 +1804,12 @@ const BattleView = {
   },
 
   async waitIfPaused() {
-    while (G.paused) await wait(120);
+    while (G.paused) {
+      // 自愈：暂停层被别的流程关掉了，就别再等了（否则整场战斗永远停在这）
+      const pl = $('#pause-layer');
+      if (!pl || pl.hidden) { G.paused = false; break; }
+      await wait(120);
+    }
   },
 
   hideLayers() {

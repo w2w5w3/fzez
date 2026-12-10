@@ -1,0 +1,29 @@
+美术素材
+========
+
+当前已放入（均由本机 ComfyUI 生成，见 tools/comfy_cover.py）：
+
+  加载界面.jpg   1920x1080   打开网页时的加载界面背景
+  主菜单.jpg     1920x1080   主菜单背景
+  封面原图.png   2016x1152   未裁切的原始出图（封面）
+  牌桌.jpg       1920x1080   对局界面的牌桌背景
+  牌桌原图.png   2016x1152   未裁切的原始出图（牌桌）
+
+替换方法
+--------
+把同名图片覆盖掉即可，刷新页面（Ctrl+F5）就会换。
+文件名必须是这三个之一，扩展名支持 jpg / png / jpeg / webp。
+图片建议 1920x1080 或更大，横版。
+
+重新生成
+--------
+ComfyUI 开着（默认 http://127.0.0.1:8188）时，在工程根目录运行：
+
+  python tools/comfy_cover.py 401 table      # 重新出牌桌图
+  python tools/comfy_cover.py 222 cover      # 重新出封面
+
+第二个参数写预设名（cover / table）；想同时出多张挑一挑，在中间插一个后缀：
+
+  python tools/comfy_cover.py 401 _a table   # 输出 牌桌_a.jpg
+
+角色卡图不放在这里，走 assets/cards 与 assets/faces（见根目录 README.md）。

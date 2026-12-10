@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>大二中 · 本体技对决</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+
+    <!-- ============ 1. 加载界面 ============ -->
+    <section id="scr-loading" class="screen is-active">
+      <div class="load-art" id="load-art"></div>
+      <div class="load-veil"></div>
+      <div class="load-particles" id="load-particles"></div>
+      <div class="load-core">
+        <div class="logo-wrap">
+          <h1 class="game-logo">大二中</h1>
+          <div class="logo-line"></div>
+          <div class="logo-sub">本 体 技 · 七 局 对 决</div>
+        </div>
+        <div class="load-bar"><i id="load-fill"></i></div>
+        <div class="load-tip" id="load-tip">资源装载中 · 0%</div>
+      </div>
+      <div class="press-any" id="press-any">点击任意处进入游戏</div>
+    </section>
+
+    <!-- ============ 2. 主菜单 ============ -->
+    <section id="scr-menu" class="screen">
+      <div class="menu-bg" id="menu-bg"></div>
+      <div class="menu-veil"></div>
+      <div class="menu-emblem"></div>
+
+      <div class="menu-head">
+        <div class="menu-title">大二中</div>
+        <div class="menu-sub">本 体 技 · 自 行 巧 局</div>
+      </div>
+
+      <nav class="menu-nav" id="menu-nav">
+        <button class="menu-item" data-act="start">
+          <span class="mi-cn">开始对决</span>
+          <span class="mi-en">START DUEL</span>
+        </button>
+        <button class="menu-item" data-act="tutorial">
+          <span class="mi-cn">教程</span>
+          <span class="mi-en">TUTORIAL</span>
+        </button>
+        <button class="menu-item" data-act="library">
+          <span class="mi-cn">卡库</span>
+          <span class="mi-en">ARCHIVE</span>
+        </button>
+      </nav>
+
+      <footer class="menu-foot">
+        <span>ver 0.2 · 自行巧局</span>
+      </footer>
+    </section>
+
+    <!-- ============ 3. 角色选择 ============ -->
+    <section id="scr-select" class="screen">
+      <div class="sel-bg"></div>
+      <div class="sel-veil"></div>
+
+      <header class="sel-head">
+        <h2 class="sel-title">选择你的角色</h2>
+        <p class="sel-hint" id="sel-hint">拖动角色卡到上方圆圈 · 单击卡牌查看详情</p>
+      </header>
+
+      <div class="slot-row" id="slot-row">
+        <div class="slot" data-slot="0"><div class="slot-ring"></div><div class="slot-face"></div><div class="slot-idx">Ⅰ</div></div>
+        <div class="slot" data-slot="1"><div class="slot-ring"></div><div class="slot-face"></div><div class="slot-idx">Ⅱ</div></div>
+        <div class="slot" data-slot="2"><div class="slot-ring"></div><div class="slot-face"></div><div class="slot-idx">Ⅲ</div></div>
+      </div>
+      <div class="slot-axis"></div>
+
+      <div class="pick-tray">
+        <div class="tray-label">可 选 角 色</div>
+        <div class="pick-deck" id="pick-deck"></div>
+      </div>
+
+      <button class="btn-primary sel-start" id="sel-start" disabled>开始对决</button>
+      <button class="btn-ghost sel-refresh" id="sel-refresh">换一批</button>
+    </section>
+
+    <!-- ============ 4. 对局 ============ -->
+    <section id="scr-battle" class="screen">
+      <div class="bt-bg" id="bt-bg"></div>
+      <div class="bt-midline"></div>
+
+      <!-- 顶部状态条 -->
+      <div class="bt-hud">
+        <div class="hud-left">
+          <div class="hud-round">第 <b id="hud-round">1</b> / 7 局</div>
+          <div class="hud-score" id="hud-score">
+            <span class="sc-me">我 <b id="sc-win">0</b></span>
+            <span class="sc-sep">·</span>
+            <span class="sc-op">敌 <b id="sc-lose">0</b></span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button class="hud-btn" id="btn-pause">暂停</button>
+        </div>
+      </div>
+
+      <!-- 双方战场 -->
+      <div class="bt-side bt-side-enemy" id="side-enemy">
+        <div class="side-tag">对 手</div>
+        <div class="field-rail" id="field-card-enemy"></div>
+        <div class="side-field" id="field-enemy"></div>
+        <div class="side-hand enemy-hand" id="hand-enemy"></div>
+      </div>
+      <div class="bt-side bt-side-mine" id="side-mine">
+        <div class="field-rail mine" id="field-card-mine"></div>
+        <div class="side-field" id="field-mine"></div>
+        <div class="bench-zone" id="bench-mine"></div>
+        <div class="side-hand" id="hand-mine"></div>
+      </div>
+
+      <!-- 备战阶段控件 -->
+      <div class="prep-bar" id="prep-bar">
+        <div class="prep-tip">备战阶段 · 点击角色卡查看详情 · 拖动或点击手牌使用</div>
+        <div class="prep-actions">
+          <button class="btn-bench-in" id="btn-bench-in" hidden>上场</button>
+          <button class="btn-pos" id="btn-pos-left" hidden>左移</button>
+          <button class="btn-primary btn-start-fight" id="btn-start-fight">开始</button>
+          <button class="btn-pos" id="btn-pos-right" hidden>右移</button>
+        </div>
+      </div>
+
+      <!-- 角色详情（左上） -->
+      <aside class="detail-card" id="detail-card" hidden>
+        <div class="dc-head"><span class="dc-name"></span><span class="dc-tag"></span></div>
+        <div class="dc-body">
+          <div class="dc-portrait"></div>
+          <ul class="dc-stats"></ul>
+        </div>
+        <div class="dc-skill"></div>
+        <div class="dc-marks"></div>
+      </aside>
+
+      <!-- 战斗播报（右侧） -->
+      <aside class="bt-log" id="bt-log"></aside>
+
+      <!-- 效果来源弹窗（左上角） -->
+      <div class="fx-popup-anchor" id="fx-popup-anchor"></div>
+
+      <!-- 战斗横幅 -->
+      <div class="bt-banner" id="bt-banner"><span></span></div>
+
+      <!-- 选牌阶段 -->
+      <div class="pick-phase" id="pick-phase" hidden>
+        <div class="pick-dim"></div>
+        <h2 class="pick-title" id="pick-title">选择卡牌</h2>
+        <div class="pick-cards" id="pick-cards"></div>
+        <div class="pick-foot">
+          <button class="btn-primary pick-confirm" id="pick-confirm" disabled>确认选择</button>
+          <div class="reroll-wrap">
+            <div class="reroll-bubble" id="reroll-bubble">还剩 3 次机会</div>
+            <button class="btn-ghost pick-reroll" id="pick-reroll">更换选择</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 暂停 -->
+      <div class="pause-layer" id="pause-layer" hidden>
+        <div class="pause-panel">
+          <h3>暂 停</h3>
+          <button class="btn-primary" id="btn-resume">继续对决</button>
+          <button class="btn-ghost" id="btn-quit">退出对局</button>
+        </div>
+      </div>
+
+      <!-- 结算 -->
+      <div class="result-layer" id="result-layer" hidden>
+        <div class="result-panel">
+          <div class="result-title" id="result-title">胜 利</div>
+          <div class="result-sub" id="result-sub"></div>
+          <button class="btn-primary" id="btn-result-back">返回主菜单</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 通用弹层 -->
+    <div class="modal-layer" id="modal-layer" hidden>
+      <div class="modal-panel" id="modal-panel"></div>
+    </div>
+
+    <!-- 过渡层 -->
+    <div class="transition-layer" id="transition"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+window.__ERRS__ = [];
+function __pushErr(msg) {
+  window.__ERRS__.push(msg);
+  document.title = 'ERR: ' + window.__ERRS__.join(' || ').slice(0, 600);
+  const box = document.getElementById('__errbox') || (() => {
+    const b = document.createElement('pre');
+    b.id = '__errbox';
+    b.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;color:#f66;background:#000;font-size:12px;max-width:100%;white-space:pre-wrap';
+    document.body.appendChild(b);
+    return b;
+  })();
+  box.textContent = window.__ERRS__.join('\n');
+}
+window.addEventListener('error', (e) => __pushErr(String(e.message) + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ' :: ' + String((e.error && e.error.stack) || '').slice(0,400)));
+window.addEventListener('unhandledrejection', (e) => __pushErr('REJ ' + String((e.reason && e.reason.stack) || e.reason)));
+</script>
+<script src="js/cards-data.js"></script>
+<script src="js/hand-art.js"></script>
+<script src="js/bonds-data.js"></script>
+<script src="data/characters.data.js"></script>
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/model.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/select.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/main.js"></script>
+<script>
+if (location.search.indexOf('probe=1') >= 0) {
+  setTimeout(() => {
+    const out = [];
+    document.querySelectorAll('#stage *').forEach((e) => {
+      const r = e.getBoundingClientRect();
+      if (r.width > 180 && r.height > 30) {
+        out.push(e.tagName + '.' + (e.className || e.id) + ' | ' +
+          [r.x | 0, r.y | 0, r.width | 0, r.height | 0].join(',') +
+          ' | op=' + getComputedStyle(e).opacity + ' | bg=' + getComputedStyle(e).backgroundColor);
+      }
+    });
+    document.title = 'RECTS';
+    document.body.innerHTML = '<pre id="rects">' + out.join('\n') + '</pre>';
+  }, 2500);
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    battle.js —— 对局：选牌阶段 / 备战 / 自走棋战斗 / 暂停 / 结算
    ========================================================================== */
 const STACK_LABEL = { vuln: '易伤', atkUp: '增伤' };
@@ -615,8 +615,6 @@ const BattleView = {
       badge = `<div class="pc-badge">${o.def.hp}</div>`;
       const top = this.topBondName();
       hit = !!(top && o.def.bond === top);
-      n.dataset.top = top;
-      n.dataset.bdef = o.def.bond || '';
       ownTxt = hit ? `未拥有 · ${top}羁绊最高` : '未拥有';
       ownCls = hit ? 'not hit' : 'not';
     } else if (o.type === 'field') {
@@ -1031,11 +1029,6 @@ const BattleView = {
     this.renderBench();
     this.renderHands();
     if (this._pickRender) this._pickRender();   // 调试：填充后刷新正在展示的选牌
-    document.documentElement.dataset.fill = JSON.stringify({
-      n: G.mine.roster.length,
-      bonds: G.mine.roster.map((u) => u.bond),
-      top: this.topBondName()
-    });
     if (q.get('sim') === 'bench') {
       setTimeout(() => {
         const s = document.querySelector('.bench-slot');
@@ -1353,15 +1346,26 @@ const BattleView = {
       }
     }
     // 羁绊激发动画（我方 / 对方，有羁绊才播），随即结算羁绊效果
-    await this.showBonds();
-    this.applyBondEffects('mine');
-    this.applyBondEffects('enemy');
+    // 包一层 try：任何一条羁绊出错都不许把整场战斗卡死
+    try {
+      await this.showBonds();
+      this.applyBondEffects('mine');
+      this.applyBondEffects('enemy');
+    } catch (err) {
+      console.error('[羁绊]', err);
+      document.documentElement.dataset.bondErr = String((err && err.message) || err);
+    }
 
     // 场地牌：战斗开始时立即生效
     const mf = (G.mine.fields || [])[0];
     const ef = (G.enemy.fields || [])[0];
-    if (mf) { this.log(`【场地】${mf.text}`, 'hl'); this.runFieldStart(mf, 'mine'); }
-    if (ef) { this.log(`【对方场地】${ef.text}`, 'hl'); this.runFieldStart(ef, 'enemy'); }
+    try {
+      if (mf) { this.log(`【场地】${mf.text}`, 'hl'); this.runFieldStart(mf, 'mine'); }
+      if (ef) { this.log(`【对方场地】${ef.text}`, 'hl'); this.runFieldStart(ef, 'enemy'); }
+    } catch (err) {
+      console.error('[场地]', err);
+      document.documentElement.dataset.fieldErr = String((err && err.message) || err);
+    }
     this.renderSide('mine');
     this.renderSide('enemy');
     await wait(700 / G.speed);
@@ -1423,7 +1427,13 @@ const BattleView = {
           await wait(320 / G.speed);
           continue;
         }
-        await this.doAction(found.unit, turn);
+        try {
+          await this.doAction(found.unit, turn);
+        } catch (err) {
+          console.error('[行动]', err);
+          document.documentElement.dataset.actionErr = String((err && err.message) || err);
+          this.log(`⚠ ${found.unit.name} 的行动结算出错，已跳过`, 'dmg');
+        }
         found.unit.actionsLeft = Math.max(0, found.unit.actionsLeft - 1);
         this.refreshCard(found.unit);
         if (found.unit.actionsLeft <= 0) {

@@ -132,3 +132,10 @@ async function playCardAnim(node) {
   node.classList.add('played');
   await wait(T(420));
 }
+
+/* 统一出口：battle.js 里用 FX.xxx 调，之前忘了定义这个对象会导致
+   「场地/羁绊效果一触发就抛 ReferenceError，整场战斗静默中断」 */
+const FX = {
+  setSpeed, getSpeed, centerOf, floatNumber, floatOn, popup, flash,
+  attackAnim, hitAnim, healAnim, shieldAnim, banner, roundToast, playCardAnim
+};

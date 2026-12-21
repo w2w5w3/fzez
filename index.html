@@ -6,44 +6,33 @@
 <title>大二中·校园同人游戏 v0.18.0 下载</title>
 <meta name="description" content="大二中·校园同人游戏 v0.18.0 下载：Windows 单文件版与 Android APK。">
 <style>
-:root{--gold:#ffe3a0;--gold2:#e8b04f;--ink:#100b15;--glass:rgba(17,13,22,.78);--line:rgba(255,224,160,.28)}
+:root{--gold:#ffe3a0;--gold2:#e8b04f;--ink:#100b15;--glass:rgba(17,13,22,.76);--line:rgba(255,224,160,.28)}
 *{box-sizing:border-box}
-html,body{min-height:100%;margin:0}
+html,body{height:100%;margin:0}
 body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;color:#f7efdf;background:#0b0910}
 .bg{position:fixed;inset:0;background:#0b0910 url("assets/download/menu.jpg") center/cover no-repeat}
 .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 28%,rgba(25,15,30,.30),rgba(8,6,12,.76) 62%,rgba(5,4,9,.94))}
-.wrap{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px}
-.card{width:min(880px,100%);background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:36px 40px 30px;backdrop-filter:blur(10px);box-shadow:0 24px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.03);text-align:center}
-.eyebrow{letter-spacing:.32em;font-size:12px;color:#d6bd8e;margin-bottom:10px}
-h1{margin:0;font-size:clamp(32px,5.4vw,60px);font-weight:900;letter-spacing:.04em;color:var(--gold);text-shadow:0 3px 0 #4a2a13,0 0 32px rgba(255,183,84,.38);font-family:"STKaiti","KaiTi","Noto Serif CJK SC",serif}
+.wrap{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;padding:34px 18px}
+.card{width:min(880px,100%);background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:38px 42px 32px;backdrop-filter:blur(10px);box-shadow:0 24px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.03);text-align:center}
+.eyebrow{letter-spacing:.34em;font-size:13px;color:#d6bd8e;margin-bottom:10px}
+h1{margin:0;font-size:clamp(38px,6vw,68px);font-weight:900;letter-spacing:.08em;color:var(--gold);text-shadow:0 3px 0 #4a2a13,0 0 32px rgba(255,183,84,.38);font-family:"STKaiti","KaiTi","Noto Serif CJK SC",serif}
 .sub{margin:14px 0 0;color:#e9ddc7;font-size:16px;line-height:1.7}
 .ver{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;color:#ffecc0;background:rgba(255,214,130,.08);font-size:14px;letter-spacing:.06em}
 .dot{width:7px;height:7px;border-radius:50%;background:#ffcf6e;box-shadow:0 0 12px #ffc35a}
-.buttons{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 8px}
-.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:112px;padding:18px 16px;border-radius:16px;text-decoration:none;color:#1b1308;background:linear-gradient(180deg,#ffe6a6,#e8ae4a);border:1px solid #fff1c8;box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .16s ease,filter .16s ease;font-family:inherit;cursor:pointer;width:100%}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 6px}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:112px;padding:18px 16px;border-radius:16px;text-decoration:none;color:#1b1308;background:linear-gradient(180deg,#ffe6a6,#e8ae4a);border:1px solid #fff1c8;box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .16s ease,filter .16s ease}
 .btn:hover{transform:translateY(-3px);filter:brightness(1.06)}
-.btn:disabled{opacity:.55;cursor:wait;transform:none;filter:none}
 .btn .t{font-size:25px;font-weight:900;letter-spacing:.03em}
 .btn .d{font-size:13px;color:#51391a}
 .btn.android{color:#eef9ff;background:linear-gradient(180deg,#3f8f7d,#226252);border-color:#8ad9c7;box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.24)}
 .btn.android .d{color:#c6f4e7}
-.dlbox{margin:16px 0 0;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,224,160,.28);background:rgba(8,7,14,.64);text-align:left;display:none}
-.dlbox.show{display:block}
-.dlhead{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:#ffe8b6;font-weight:700}
-.dlhead .pct{font-variant-numeric:tabular-nums;color:#fff3d3}
-.bar{height:14px;margin:11px 0 9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
-.bar>i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#e8ae4a,#ffe6a6,#fff6d5);transition:width .18s linear}
-.dlmsg{font-size:13px;line-height:1.7;color:#d9cdbd;word-break:break-all}
-.dlmsg.ok{color:#b8f0c8}.dlmsg.err{color:#ffb3ac}
-.fallback{margin-top:8px;font-size:12.5px;line-height:1.9;color:#bfae95}
-.fallback a{color:#f0d7a2;word-break:break-all}
-.release{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,228,170,.16);text-align:left;color:#e4d8c5;font-size:14px;line-height:1.85}
+.release{margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,228,170,.16);text-align:left;color:#e4d8c5;font-size:14px;line-height:1.85}
 .release b{color:var(--gold)}
 .release ul{margin:6px 0 0;padding-left:20px}
 .release li{margin:3px 0}
-.foot{margin-top:16px;text-align:center;font-size:12px;color:#a99b8e}
+.foot{margin-top:18px;text-align:center;font-size:12px;color:#9b8f84}
 .foot a{color:#d7bd92}
-@media (max-width:640px){.wrap{align-items:flex-start;padding-top:22px}.card{padding:26px 18px 22px}.buttons{grid-template-columns:1fr}.btn{min-height:90px}.btn .t{font-size:23px}}
+@media (max-width:640px){.card{padding:28px 20px 24px}.buttons{grid-template-columns:1fr}.btn{min-height:92px}}
 </style>
 </head>
 <body>
@@ -55,115 +44,26 @@ h1{margin:0;font-size:clamp(32px,5.4vw,60px);font-weight:900;letter-spacing:.04e
     <p class="sub">把课本剧搬上牌桌。选人布阵，点燃羁绊，在楚帐的酒宴之间一决胜负。一款属于大家的校园同人卡牌游戏。</p>
     <div class="ver"><span class="dot"></span>最新版本 <b>v0.18.0</b> · 稳定下载</div>
     <div class="buttons">
-      <button class="btn windows" type="button" data-asset="win64">
+      <a class="btn windows" href="https://github.com/w2w5w3/fzez/releases/download/v0.18.0/daezhong-win64.exe" target="_blank" rel="noopener">
         <span class="t">Windows 下载</span>
         <span class="d">单文件 EXE · 双击即玩 · 64 位</span>
-      </button>
-      <button class="btn android" type="button" data-asset="android">
+      </a>
+      <a class="btn android" href="https://github.com/w2w5w3/fzez/releases/download/v0.18.0/daezhong-android.apk" target="_blank" rel="noopener">
         <span class="t">Android 下载</span>
         <span class="d">APK 安装包 · arm64</span>
-      </button>
+      </a>
     </div>
-    <div class="dlbox" id="dlbox" aria-live="polite">
-      <div class="dlhead"><span id="dlTitle">准备下载…</span><span class="pct" id="dlPct">0%</span></div>
-      <div class="bar"><i id="dlBar"></i></div>
-      <div class="dlmsg" id="dlMsg">正在从本站同域分段下载（2MB 一段、自动重试），不会跳转到 GitHub；完成后自动合并并保存原文件。</div>
-    </div>
-    <div class="fallback">
-      本页下载走同域分段（手机可直接使用，页面保持显示进度与自动重试）。<br>
-      备用原始链接（若同域下载失败或需要直链）：
-      <a id="fallbackLink" href="https://github.com/w2w5w3/fzez/releases/tag/v0.18.0" target="_blank" rel="noopener">GitHub Release v0.18.0</a>
-      · <a href="https://github.com/w2w5w3/fzez/releases/download/v0.18.0/daezhong-win64.exe" target="_blank" rel="noopener">Windows 直链</a>
-      · <a href="https://github.com/w2w5w3/fzez/releases/download/v0.18.0/daezhong-android.apk" target="_blank" rel="noopener">Android 直链</a>
-    </div>
-    <noscript><p style="color:#ffb3ac">需要开启 JavaScript 才能使用同域分片下载；请用上方的备用原始链接，或换用系统浏览器打开。</p></noscript>
     <div class="release">
       <b>v0.18.0 更新亮点</b>
       <ul>
         <li><b>曹无伤之死更干脆</b>：在「密信焚斩」第一次强震屏的瞬间立即生命清零、卡图变暗死亡，同时结算愉悦值与日志；墨羽余波播完再继续后续。</li>
         <li><b>所有羁绊加成都改为局内临时</b>：每小局按当前羁绊层数在战斗中临时施加，局外/奖励界面与备战阶段显示基础数值；［荒诞情节］每层仍为生命 +2、攻击 +1，下一个小局会重新按当前鸿门宴层数生效。</li>
-        <li><b>攻击力显示实时同步</b>：角色卡右下攻击力始终等于当前实际战斗攻击力，任何增减立即重绘。</li>
+        <li><b>攻击力显示实时同步</b>：角色卡右下攻击力始终等于当前实际战斗攻击力（基础＋增伤＋装备＋atkUp＋［荒诞情节］），任何增减立即重绘。</li>
         <li>标题更新为「大二中·校园同人游戏」；完整保留此前特效、流光、行动间隔、调试模式与木桩模式。</li>
       </ul>
     </div>
-    <div class="foot">如手机浏览器不支持保存大文件，请在系统浏览器（Chrome / Edge / 华为/小米浏览器）中打开本页<br><a href="https://github.com/w2w5w3/fzez/releases/tag/v0.18.0" target="_blank" rel="noopener">Release 页面</a></div>
+    <div class="foot">如果按钮没有响应，请右键复制链接到浏览器打开 · <a href="https://github.com/w2w5w3/fzez/releases/tag/v0.18.0" target="_blank" rel="noopener">查看 Release 页面</a></div>
   </section>
 </main>
-<script>
-(function(){
-  "use strict";
-  var BASE = "dl/v0.18.0/";
-  var RANGE_BYTES = 2 * 1024 * 1024;
-  var ASSETS = {
-    win64: { name: "daezhong-win64.exe", size: 180980912, type: "application/octet-stream", parts: [["daezhong-win64.exe.part01",20971520],["daezhong-win64.exe.part02",20971520],["daezhong-win64.exe.part03",20971520],["daezhong-win64.exe.part04",20971520],["daezhong-win64.exe.part05",20971520],["daezhong-win64.exe.part06",20971520],["daezhong-win64.exe.part07",20971520],["daezhong-win64.exe.part08",20971520],["daezhong-win64.exe.part09",13208752]] },
-    android: { name: "daezhong-android.apk", size: 105554304, type: "application/vnd.android.package-archive", parts: [["daezhong-android.apk.part01",20971520],["daezhong-android.apk.part02",20971520],["daezhong-android.apk.part03",20971520],["daezhong-android.apk.part04",20971520],["daezhong-android.apk.part05",20971520],["daezhong-android.apk.part06",696704]] }
-  };
-  var busy = false;
-  var box = document.getElementById("dlbox");
-  var bar = document.getElementById("dlBar");
-  var pct = document.getElementById("dlPct");
-  var title = document.getElementById("dlTitle");
-  var msg = document.getElementById("dlMsg");
-  var buttons = Array.prototype.slice.call(document.querySelectorAll("button[data-asset]"));
-  function mb(n){ return (n / 1048576).toFixed(1) + " MB"; }
-  function setMsg(text, cls){ msg.textContent = text; msg.className = "dlmsg" + (cls ? " " + cls : ""); }
-  function setBusy(on){ busy = on; buttons.forEach(function(b){ b.disabled = on; }); }
-  function setProgress(done, total){ var p = total > 0 ? Math.min(100, Math.max(0, done / total * 100)) : 0; bar.style.width = p.toFixed(2) + "%"; pct.textContent = p.toFixed(1) + "%"; }
-  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  async function fetchRange(url, start, end, timeoutMs){
-    var ctrl = new AbortController();
-    var timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, timeoutMs);
-    try {
-      var resp = await fetch(url, { cache: "no-store", signal: ctrl.signal, headers: { "Range": "bytes=" + start + "-" + end } });
-      if (!resp.ok && resp.status !== 206) throw new Error("HTTP " + resp.status);
-      var buf = new Uint8Array(await resp.arrayBuffer());
-      var want = end - start + 1;
-      if (buf.byteLength !== want) throw new Error("本段长度不符（收到 " + buf.byteLength + "，应为 " + want + "）");
-      return buf;
-    } finally { clearTimeout(timer); }
-  }
-  async function startDownload(key){
-    if (busy) return;
-    var a = ASSETS[key]; if (!a) return;
-    setBusy(true); box.classList.add("show"); setProgress(0, a.size);
-    title.textContent = "准备下载 " + a.name;
-    setMsg("正在申请同域分段下载（每段 2MB，失败会自动重试）…");
-    var chunks = []; var got = 0;
-    try {
-      for (var i = 0; i < a.parts.length; i++) {
-        var partName = a.parts[i][0], partSize = a.parts[i][1];
-        var url = BASE + partName;
-        for (var off = 0; off < partSize; off += RANGE_BYTES) {
-          var end = Math.min(partSize, off + RANGE_BYTES) - 1;
-          title.textContent = "正在下载 " + a.name + " · 分段 " + (i + 1) + "/" + a.parts.length;
-          setMsg("已接收 " + mb(got) + " / " + mb(a.size) + " · 正在获取第 " + (i + 1) + " 段 " + mb(off) + " 处（失败会自动重试），请保持页面打开。");
-          var buf = null, lastErr = null;
-          for (var attempt = 1; attempt <= 5; attempt++) {
-            try { buf = await fetchRange(url, off, end, 30000); break; }
-            catch (err) { lastErr = err; setMsg("第 " + (i + 1) + " 段 " + mb(off) + " 处网络不稳定，第 " + attempt + " 次重试中（" + (err && err.message ? err.message : err) + "）…"); await sleep(attempt * 500); }
-          }
-          if (!buf) throw new Error("第 " + (i + 1) + " 段多次重试仍失败：" + (lastErr && lastErr.message ? lastErr.message : lastErr));
-          chunks.push(buf); got += buf.byteLength; setProgress(got, a.size);
-        }
-      }
-      if (got !== a.size) throw new Error("文件大小校验失败：收到 " + got + " 字节，应为 " + a.size + " 字节");
-      title.textContent = "下载完成，正在合并并保存…"; setProgress(a.size, a.size);
-      setMsg("正在合并 " + chunks.length + " 个缓存段为 " + a.name + "（" + mb(a.size) + "），请稍候…");
-      await sleep(80);
-      var blob = new Blob(chunks, { type: a.type }); chunks = [];
-      var blobUrl = URL.createObjectURL(blob);
-      var link = document.createElement("a"); link.href = blobUrl; link.download = a.name; link.style.display = "none";
-      document.body.appendChild(link); link.click(); link.remove();
-      setTimeout(function(){ URL.revokeObjectURL(blobUrl); }, 180000);
-      title.textContent = "已开始保存 " + a.name; setProgress(a.size, a.size);
-      setMsg("已请求浏览器把 " + a.name + "（" + mb(a.size) + "）保存到下载目录。若没有弹出保存/安装提示，请换 Chrome、Edge 或手机系统浏览器打开本页再试，或使用下方备用链接。", "ok");
-    } catch (err) {
-      title.textContent = "下载未完成";
-      setMsg("下载失败：" + (err && err.message ? err.message : String(err)) + "。请检查网络后再次点击上方下载按钮重试；也可使用下方备用链接。", "err");
-    } finally { setBusy(false); }
-  }
-  buttons.forEach(function(b){ b.addEventListener("click", function(){ startDownload(b.getAttribute("data-asset")); }); });
-})();
-</script>
 </body>
 </html>

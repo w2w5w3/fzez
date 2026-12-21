@@ -2,12 +2,12 @@
 
 《大二中·校园同人游戏》Godot 4.7.2 校园同人卡牌对战游戏，包含鸿门宴羁绊与角色专属演出、AI v3、调试模式与粒子发射器。
 
-## 下载（最新 v0.18.0）
+## 下载（最新 v0.20.0）
 
 - 下载页：https://w2w5w3.github.io/fzez/
-- GitHub Release：https://github.com/w2w5w3/fzez/releases/tag/v0.18.0
-- Windows：`daezhong-win64.exe`（单文件，约 181 MB）
-- Android：`daezhong-android.apk`（arm64 debug，约 106 MB）
+- GitHub Release：https://github.com/w2w5w3/fzez/releases/tag/v0.20.0
+- Windows：`daezhong-win64.exe`（单文件，约 173 MB）
+- Android：`daezhong-android.apk`（arm64 debug，约 101 MB）
 
 ## 工程
 

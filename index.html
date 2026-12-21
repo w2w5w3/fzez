@@ -67,10 +67,10 @@ h1{margin:0;font-size:clamp(32px,5.4vw,60px);font-weight:900;letter-spacing:.04e
     <div class="dlbox" id="dlbox" aria-live="polite">
       <div class="dlhead"><span id="dlTitle">准备下载…</span><span class="pct" id="dlPct">0%</span></div>
       <div class="bar"><i id="dlBar"></i></div>
-      <div class="dlmsg" id="dlMsg">正在从本站同域分片下载，不会跳转到 GitHub；下载完成后会自动合并并保存原文件。</div>
+      <div class="dlmsg" id="dlMsg">正在从本站同域分段下载（2MB 一段、自动重试），不会跳转到 GitHub；完成后自动合并并保存原文件。</div>
     </div>
     <div class="fallback">
-      本页下载走同域分片（手机可直接使用，页面保持显示进度）。<br>
+      本页下载走同域分段（手机可直接使用，页面保持显示进度与自动重试）。<br>
       备用原始链接（若同域下载失败或需要直链）：
       <a id="fallbackLink" href="https://github.com/w2w5w3/fzez/releases/tag/v0.18.0" target="_blank" rel="noopener">GitHub Release v0.18.0</a>
       · <a href="https://github.com/w2w5w3/fzez/releases/download/v0.18.0/daezhong-win64.exe" target="_blank" rel="noopener">Windows 直链</a>
@@ -93,9 +93,10 @@ h1{margin:0;font-size:clamp(32px,5.4vw,60px);font-weight:900;letter-spacing:.04e
 (function(){
   "use strict";
   var BASE = "dl/v0.18.0/";
+  var RANGE_BYTES = 2 * 1024 * 1024;
   var ASSETS = {
-    win64: { name: "daezhong-win64.exe", size: 180980912, type: "application/octet-stream", parts: ["daezhong-win64.exe.part01","daezhong-win64.exe.part02","daezhong-win64.exe.part03","daezhong-win64.exe.part04","daezhong-win64.exe.part05","daezhong-win64.exe.part06","daezhong-win64.exe.part07","daezhong-win64.exe.part08","daezhong-win64.exe.part09"] },
-    android: { name: "daezhong-android.apk", size: 105554304, type: "application/vnd.android.package-archive", parts: ["daezhong-android.apk.part01","daezhong-android.apk.part02","daezhong-android.apk.part03","daezhong-android.apk.part04","daezhong-android.apk.part05","daezhong-android.apk.part06"] }
+    win64: { name: "daezhong-win64.exe", size: 180980912, type: "application/octet-stream", parts: [["daezhong-win64.exe.part01",20971520],["daezhong-win64.exe.part02",20971520],["daezhong-win64.exe.part03",20971520],["daezhong-win64.exe.part04",20971520],["daezhong-win64.exe.part05",20971520],["daezhong-win64.exe.part06",20971520],["daezhong-win64.exe.part07",20971520],["daezhong-win64.exe.part08",20971520],["daezhong-win64.exe.part09",13208752]] },
+    android: { name: "daezhong-android.apk", size: 105554304, type: "application/vnd.android.package-archive", parts: [["daezhong-android.apk.part01",20971520],["daezhong-android.apk.part02",20971520],["daezhong-android.apk.part03",20971520],["daezhong-android.apk.part04",20971520],["daezhong-android.apk.part05",20971520],["daezhong-android.apk.part06",696704]] }
   };
   var busy = false;
   var box = document.getElementById("dlbox");
@@ -106,52 +107,60 @@ h1{margin:0;font-size:clamp(32px,5.4vw,60px);font-weight:900;letter-spacing:.04e
   var buttons = Array.prototype.slice.call(document.querySelectorAll("button[data-asset]"));
   function mb(n){ return (n / 1048576).toFixed(1) + " MB"; }
   function setMsg(text, cls){ msg.textContent = text; msg.className = "dlmsg" + (cls ? " " + cls : ""); }
-  function setProgress(done, total){ var p = Math.max(0, Math.min(100, total > 0 ? done / total * 100 : 0)); bar.style.width = p.toFixed(1) + "%"; pct.textContent = p.toFixed(0) + "%"; }
   function setBusy(on){ busy = on; buttons.forEach(function(b){ b.disabled = on; }); }
+  function setProgress(done, total){ var p = total > 0 ? Math.min(100, Math.max(0, done / total * 100)) : 0; bar.style.width = p.toFixed(2) + "%"; pct.textContent = p.toFixed(1) + "%"; }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  async function fetchRange(url, start, end, timeoutMs){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, timeoutMs);
+    try {
+      var resp = await fetch(url, { cache: "no-store", signal: ctrl.signal, headers: { "Range": "bytes=" + start + "-" + end } });
+      if (!resp.ok && resp.status !== 206) throw new Error("HTTP " + resp.status);
+      var buf = new Uint8Array(await resp.arrayBuffer());
+      var want = end - start + 1;
+      if (buf.byteLength !== want) throw new Error("本段长度不符（收到 " + buf.byteLength + "，应为 " + want + "）");
+      return buf;
+    } finally { clearTimeout(timer); }
+  }
   async function startDownload(key){
     if (busy) return;
     var a = ASSETS[key]; if (!a) return;
     setBusy(true); box.classList.add("show"); setProgress(0, a.size);
     title.textContent = "准备下载 " + a.name;
-    setMsg("正在申请同域分片…");
-    var chunks = []; var got = 0; var lastPaint = 0;
+    setMsg("正在申请同域分段下载（每段 2MB，失败会自动重试）…");
+    var chunks = []; var got = 0;
     try {
       for (var i = 0; i < a.parts.length; i++) {
-        title.textContent = "正在下载 " + a.name + " · 第 " + (i + 1) + " / " + a.parts.length + " 段";
-        setMsg("已接收 " + mb(got) + " / " + mb(a.size) + "，请保持页面打开，不要锁屏。");
-        var resp = await fetch(BASE + a.parts[i], { cache: "no-store" });
-        if (!resp.ok) throw new Error("分片请求失败 HTTP " + resp.status + "（第 " + (i + 1) + " 段）");
-        if (resp.body && resp.body.getReader) {
-          var reader = resp.body.getReader();
-          while (true) {
-            var r = await reader.read();
-            if (r.done) break;
-            chunks.push(r.value); got += r.value.length;
-            var now = Date.now();
-            if (now - lastPaint > 100) { lastPaint = now; setProgress(got, a.size); setMsg("已接收 " + mb(got) + " / " + mb(a.size) + "，请保持页面打开，不要锁屏。"); }
+        var partName = a.parts[i][0], partSize = a.parts[i][1];
+        var url = BASE + partName;
+        for (var off = 0; off < partSize; off += RANGE_BYTES) {
+          var end = Math.min(partSize, off + RANGE_BYTES) - 1;
+          title.textContent = "正在下载 " + a.name + " · 分段 " + (i + 1) + "/" + a.parts.length;
+          setMsg("已接收 " + mb(got) + " / " + mb(a.size) + " · 正在获取第 " + (i + 1) + " 段 " + mb(off) + " 处（失败会自动重试），请保持页面打开。");
+          var buf = null, lastErr = null;
+          for (var attempt = 1; attempt <= 5; attempt++) {
+            try { buf = await fetchRange(url, off, end, 30000); break; }
+            catch (err) { lastErr = err; setMsg("第 " + (i + 1) + " 段 " + mb(off) + " 处网络不稳定，第 " + attempt + " 次重试中（" + (err && err.message ? err.message : err) + "）…"); await sleep(attempt * 500); }
           }
-        } else {
-          var buf = new Uint8Array(await resp.arrayBuffer()); chunks.push(buf); got += buf.length;
+          if (!buf) throw new Error("第 " + (i + 1) + " 段多次重试仍失败：" + (lastErr && lastErr.message ? lastErr.message : lastErr));
+          chunks.push(buf); got += buf.byteLength; setProgress(got, a.size);
         }
-        setProgress(got, a.size);
       }
       if (got !== a.size) throw new Error("文件大小校验失败：收到 " + got + " 字节，应为 " + a.size + " 字节");
-      title.textContent = "下载完成，正在合并并保存…"; setMsg("正在把 " + a.parts.length + " 个分片合并为 " + a.name + "（" + mb(a.size) + "），请稍候…");
-      await new Promise(function(resolve){ setTimeout(resolve, 60); });
-      var blob = new Blob(chunks, { type: a.type });
-      chunks = [];
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement("a"); link.href = url; link.download = a.name; link.style.display = "none";
+      title.textContent = "下载完成，正在合并并保存…"; setProgress(a.size, a.size);
+      setMsg("正在合并 " + chunks.length + " 个缓存段为 " + a.name + "（" + mb(a.size) + "），请稍候…");
+      await sleep(80);
+      var blob = new Blob(chunks, { type: a.type }); chunks = [];
+      var blobUrl = URL.createObjectURL(blob);
+      var link = document.createElement("a"); link.href = blobUrl; link.download = a.name; link.style.display = "none";
       document.body.appendChild(link); link.click(); link.remove();
-      setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
+      setTimeout(function(){ URL.revokeObjectURL(blobUrl); }, 180000);
       title.textContent = "已开始保存 " + a.name; setProgress(a.size, a.size);
-      setMsg("已请求浏览器保存 " + a.name + "（" + mb(a.size) + "）到下载目录。若没有弹出/保存失败，请使用下方备用直链或换系统浏览器。", "ok");
+      setMsg("已请求浏览器把 " + a.name + "（" + mb(a.size) + "）保存到下载目录。若没有弹出保存/安装提示，请换 Chrome、Edge 或手机系统浏览器打开本页再试，或使用下方备用链接。", "ok");
     } catch (err) {
-      setMsg("下载失败：" + (err && err.message ? err.message : String(err)) + "。请检查网络后重试，或使用下方备用直链。", "err");
-      title.textContent = "同域下载未完成";
-    } finally {
-      setBusy(false);
-    }
+      title.textContent = "下载未完成";
+      setMsg("下载失败：" + (err && err.message ? err.message : String(err)) + "。请检查网络后再次点击上方下载按钮重试；也可使用下方备用链接。", "err");
+    } finally { setBusy(false); }
   }
   buttons.forEach(function(b){ b.addEventListener("click", function(){ startDownload(b.getAttribute("data-asset")); }); });
 })();

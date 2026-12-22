@@ -19,3 +19,6 @@
 ## 说明
 
 详细修改与验证记录在 `log/` 目录；美术特效使用 `EZ_godot/tools/pixelfx`（pixelfx skill）制作并烘焙为精灵表。
+
+## Windows 网盘备用下载
+- 蓝奏云：https://wwbga.lanzoum.com/iRRdm4kirx4h （密码：fzez；仅 Windows 备用包）
